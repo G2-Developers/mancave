@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mancave</title>
+<style>
+  :root { --bg:#0d0f14; --card:#171a23; --line:#2a2f3d; --text:#e8eaf0; --dim:#9aa1b3; --neon:#39ffb0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,sans-serif; }
+  header, main { max-width:960px; margin:auto; padding:16px; }
+  h1 { color:var(--neon); margin:8px 0; text-shadow:0 0 12px var(--neon); }
+  nav a { color:var(--dim); margin-right:16px; text-decoration:none; }
+  nav a:hover { color:var(--neon); }
+  section { margin:28px 0; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card p, small { color:var(--dim); }
+  input, select, textarea, button { font:inherit; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--text); padding:10px; }
+  form { display:grid; gap:8px; }
+  button { background:var(--neon); color:#06110c; font-weight:700; cursor:pointer; border:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE MANCAVE</h1>
+  <nav><a href="#arcade">Arcade</a><a href="#reviews">Review Wall</a><a href="#workshop">Workshop</a></nav>
+</header>
+<main>
+  <section id="arcade">
+    <h2>Arcade</h2>
+    <div class="grid" id="games"></div>
+  </section>
+
+  <section id="reviews">
+    <h2>Review Wall</h2>
+    <form id="reviewForm" class="card">
+      <input id="nick" placeholder="Nickname" maxlength="20" required>
+      <select id="game"></select>
+      <select id="stars">
+        <option value="5">★★★★★</option><option value="4">★★★★</option>
+        <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option>
+      </select>
+      <textarea id="text" placeholder="What did you think?" maxlength="300" required></textarea>
+      <button>Post review</button>
+      <small>Demo only: reviews are saved in this browser and friends can't see them yet.</small>
+    </form>
+    <div class="grid" id="list" style="margin-top:12px"></div>
+  </section>
+
+  <section id="workshop">
+    <h2>Workshop: Deskmate AI</h2>
+    <div class="grid">
+      <div class="card"><h3>Status</h3><p>In development</p></div>
+      <div class="card"><h3>Next up</h3><p>Gaming tips, clip organizer, PC task helper</p></div>
+    </div>
+  </section>
+</main>
+<script>
+  // Add your games here. Put each one in games/<folder>/index.html
+  const games = [
+    { name: "Game One", about: "Describe your first game.", link: "games/game-one/index.html" },
+    { name: "Game Two", about: "Describe your second game.", link: "games/game-two/index.html" }
+  ];
+
+  const make = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+
+  for (const g of games) {
+    const card = make("div", ""); card.className = "card";
+    const play = make("a", "▶ Play"); play.href = g.link; play.style.color = "var(--neon)";
+    card.append(make("h3", g.name), make("p", g.about), play);
+    document.getElementById("games").append(card);
+    document.getElementById("game").append(make("option", g.name));
+  }
+
+  let reviews = [];
+  try { reviews = JSON.parse(localStorage.getItem("mancaveReviews")) || []; } catch {}
+
+  function show() {
+    const list = document.getElementById("list");
+    list.replaceChildren();
+    for (const r of reviews) {
+      const card = make("div", ""); card.className = "card";
+      card.append(make("h3", r.game), make("div", "★".repeat(r.stars)), make("p", r.text), make("small", "by " + r.nick));
+      list.append(card);
+    }
+  }
+
+  document.getElementById("reviewForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const val = id => document.getElementById(id).value.trim();
+    reviews.unshift({ nick: val("nick"), game: val("game"), stars: Number(val("stars")), text: val("text") });
+    try { localStorage.setItem("mancaveReviews", JSON.stringify(reviews)); } catch {}
+    e.target.reset();
+    show();
+  });
+
+  show();
+</script>
+</body>
+</html>
